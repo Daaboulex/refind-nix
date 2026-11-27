@@ -128,8 +128,9 @@ stdenvNoCC.mkDerivation {
     # rEFInd's LodePNG/load_bmp.c have unprotected width*height multiplication.
     # Cap at 8192x8192 to prevent integer overflow in 32-bit allocation math.
     while IFS= read -r img; do
-      w=$(od -An -N4 -j16 -tu4 --endian=big "$img" 2>/dev/null | tr -d ' ')
-      h=$(od -An -N4 -j20 -tu4 --endian=big "$img" 2>/dev/null | tr -d ' ')
+      [ "$(wc -c <"$img")" -ge 24 ] || { echo "SECURITY: malformed PNG (shorter than the 24 bytes that hold its dimensions): $img" >&2; exit 1; }
+      w=$(od -An -N4 -j16 -tu4 --endian=big "$img" | tr -d ' ')
+      h=$(od -An -N4 -j20 -tu4 --endian=big "$img" | tr -d ' ')
       if [ -z "$w" ] || [ -z "$h" ]; then
         echo "SECURITY: malformed PNG (cannot read dimensions): $img" >&2
         exit 1
@@ -141,19 +142,20 @@ stdenvNoCC.mkDerivation {
     done < <(find $out \( -name '*.png' -o -name '*.PNG' \) -type f)
     while IFS= read -r img; do
       # Read DIB header size to determine field widths
-      hdr_size=$(od -An -N4 -j14 -tu4 --endian=little "$img" 2>/dev/null | tr -d ' ')
+      [ "$(wc -c <"$img")" -ge 26 ] || { echo "SECURITY: malformed BMP (shorter than the 26 bytes that hold its header and dimensions): $img" >&2; exit 1; }
+      hdr_size=$(od -An -N4 -j14 -tu4 --endian=little "$img" | tr -d ' ')
       if [ -z "$hdr_size" ]; then
         echo "SECURITY: malformed BMP (cannot read header): $img" >&2
         exit 1
       fi
       if [ "$hdr_size" -eq 12 ]; then
         # BITMAPCOREHEADER: 16-bit width at offset 18, height at offset 20
-        w=$(od -An -N2 -j18 -tu2 --endian=little "$img" 2>/dev/null | tr -d ' ')
-        h=$(od -An -N2 -j20 -tu2 --endian=little "$img" 2>/dev/null | tr -d ' ')
+        w=$(od -An -N2 -j18 -tu2 --endian=little "$img" | tr -d ' ')
+        h=$(od -An -N2 -j20 -tu2 --endian=little "$img" | tr -d ' ')
       else
         # BITMAPINFOHEADER or later: 32-bit fields
-        w=$(od -An -N4 -j18 -tu4 --endian=little "$img" 2>/dev/null | tr -d ' ')
-        h=$(od -An -N4 -j22 -tu4 --endian=little "$img" 2>/dev/null | tr -d ' ')
+        w=$(od -An -N4 -j18 -tu4 --endian=little "$img" | tr -d ' ')
+        h=$(od -An -N4 -j22 -tu4 --endian=little "$img" | tr -d ' ')
         if [ -n "$h" ] && [ "$h" -gt 2147483647 ]; then
           h=$((4294967296 - h))
         fi
