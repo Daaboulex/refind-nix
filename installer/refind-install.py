@@ -230,8 +230,13 @@ def entry_lines(bootspec: BootSpec, indent: str) -> str | None:
                     stderr=subprocess.STDOUT,
                     timeout=SUBPROCESS_TIMEOUT,
                 )
-            except subprocess.CalledProcessError:
-                print("warning: initrdSecrets failed for entry", file=sys.stderr)
+            except subprocess.CalledProcessError as e:
+                print(
+                    f"warning: initrdSecrets {bootspec.initrdSecrets} exited {e.returncode}, "
+                    f"so the entry for {bootspec.kernel} is left out: "
+                    f"{e.output.decode(errors='replace').strip()}",
+                    file=sys.stderr,
+                )
                 return None
             initrd_uri = esp_uri(initrd_dest)
         else:
