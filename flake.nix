@@ -96,6 +96,17 @@
             banner background.png
             icons_dir icons
           '';
+          refusedBuild =
+            name: drv: expected:
+            pkgs.runCommand name { failed = pkgs.testers.testBuildFailure drv; } ''
+              if grep -qF -- ${pkgs.lib.escapeShellArg expected} "$failed/testBuildFailure.log"; then
+                touch $out
+              else
+                echo ${pkgs.lib.escapeShellArg "FAIL: ${name} expected the build to be refused with '${expected}', it failed with:"}
+                cat "$failed/testBuildFailure.log"
+                exit 1
+              fi
+            '';
         in
         {
           packages.refind-theme-minimal = themePkgs.refind-theme-minimal;
@@ -189,18 +200,16 @@
                   touch $out
                 '';
 
-            assert-rejects-systemd-boot =
-              let
-                testSystem = mkTest [
+            assert-rejects-systemd-boot = inputs.std.lib.assertionRefusalCheck {
+              inherit pkgs;
+              name = "assert-rejects-systemd-boot";
+              assertions =
+                (mkTest [
                   minimalBase
                   { boot.loader.systemd-boot.enable = true; }
-                ];
-                didThrow = builtins.toJSON (throws testSystem.config.system.build.toplevel);
-              in
-              pkgs.runCommand "assert-rejects-systemd-boot" { inherit didThrow; } ''
-                [[ "$didThrow" == "true" ]] || { echo "FAIL: expected assertion to throw"; exit 1; }
-                touch $out
-              '';
+                ]).config.assertions;
+              message = "refind-nix: rEFInd and systemd-boot are both enabled.";
+            };
 
             eval-uki-native-installer-config =
               let
@@ -397,25 +406,25 @@
                   touch $out
                 '';
 
-            assert-rejects-grub =
-              let
-                testSystem = mkTest [
+            assert-rejects-grub = inputs.std.lib.assertionRefusalCheck {
+              inherit pkgs;
+              name = "assert-rejects-grub";
+              assertions =
+                (mkTest [
                   minimalBase
                   {
                     boot.loader.grub.enable = true;
                     boot.loader.grub.device = "/dev/sda";
                   }
-                ];
-                didThrow = builtins.toJSON (throws testSystem.config.system.build.toplevel);
-              in
-              pkgs.runCommand "assert-rejects-grub" { inherit didThrow; } ''
-                [[ "$didThrow" == "true" ]] || { echo "FAIL: expected assertion to throw"; exit 1; }
-                touch $out
-              '';
+                ]).config.assertions;
+              message = "refind-nix: rEFInd and GRUB cannot both be enabled.";
+            };
 
-            assert-rejects-removable-with-nvram =
-              let
-                testSystem = mkTest [
+            assert-rejects-removable-with-nvram = inputs.std.lib.assertionRefusalCheck {
+              inherit pkgs;
+              name = "assert-rejects-removable-with-nvram";
+              assertions =
+                (mkTest [
                   {
                     boot.loader.efi.canTouchEfiVariables = true;
                     boot.loader.refind = {
@@ -428,13 +437,9 @@
                     };
                     boot.loader.efi.efiSysMountPoint = "/boot";
                   }
-                ];
-                didThrow = builtins.toJSON (throws testSystem.config.system.build.toplevel);
-              in
-              pkgs.runCommand "assert-rejects-removable-with-nvram" { inherit didThrow; } ''
-                [[ "$didThrow" == "true" ]] || { echo "FAIL: expected assertion to throw"; exit 1; }
-                touch $out
-              '';
+                ]).config.assertions;
+              message = "refind-nix: efiInstallAsRemovable and canTouchEfiVariables cannot both be true.";
+            };
 
             assert-accepts-valid =
               let
@@ -686,12 +691,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-pe";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-pe" (themePkgs.mkRefindTheme {
+                name = "test-pe";
+                src = badSrc;
+              }) "SECURITY: PE binary detected";
 
             security-rejects-efi-ext =
               let
@@ -703,12 +706,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-efi";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-efi-ext" (themePkgs.mkRefindTheme {
+                name = "test-efi";
+                src = badSrc;
+              }) "SECURITY: EFI file extension in theme";
 
             security-rejects-oversized =
               let
@@ -720,12 +721,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-oversized";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-oversized" (themePkgs.mkRefindTheme {
+                name = "test-oversized";
+                src = badSrc;
+              }) "SECURITY: image file > 5MB detected";
 
             security-rejects-unknown-directive =
               let
@@ -736,12 +735,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-directive";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-unknown-directive" (themePkgs.mkRefindTheme {
+                name = "test-directive";
+                src = badSrc;
+              }) "SECURITY: unknown directive in theme.conf";
 
             security-rejects-include =
               let
@@ -752,12 +749,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-include";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-include" (themePkgs.mkRefindTheme {
+                name = "test-include";
+                src = badSrc;
+              }) "SECURITY: unknown directive in theme.conf";
 
             security-rejects-path-traversal =
               let
@@ -768,12 +763,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-traversal";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-path-traversal" (themePkgs.mkRefindTheme {
+                name = "test-traversal";
+                src = badSrc;
+              }) "SECURITY: path traversal in directive value";
 
             security-rejects-symlink =
               let
@@ -786,12 +779,10 @@
                   CONF
                 '';
               in
-              themePkgs.testers.testBuildFailure (
-                themePkgs.mkRefindTheme {
-                  name = "test-symlink";
-                  src = badSrc;
-                }
-              );
+              refusedBuild "security-rejects-symlink" (themePkgs.mkRefindTheme {
+                name = "test-symlink";
+                src = badSrc;
+              }) "SECURITY: symlink in theme";
           };
         };
     };
