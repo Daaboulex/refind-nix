@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Project | Packages [rEFInd](http://refind.sourceforge.net/) from its SourceForge release with the derivation nixpkgs carried until it removed it, extends the rEFInd installer nixpkgs carried (`nixos/modules/system/boot/loader/refind/refind-install.py`), installs `pkgs.refind`, and packages the themes [EvanPurkhiser/rEFInd-minimal](https://github.com/EvanPurkhiser/rEFInd-minimal) and [bobafetthotmail/refind-theme-regular](https://github.com/bobafetthotmail/refind-theme-regular) |
+| Project | Packages [rEFInd](http://refind.sourceforge.net/) from its SourceForge release with the derivation nixpkgs carried until it removed it, extends the rEFInd installer nixpkgs carried (`nixos/modules/system/boot/loader/refind/refind-install.py`), installs that rEFInd, and packages the themes [EvanPurkhiser/rEFInd-minimal](https://github.com/EvanPurkhiser/rEFInd-minimal) and [bobafetthotmail/refind-theme-regular](https://github.com/bobafetthotmail/refind-theme-regular) |
 | License | See the License section of the [README](../README.md) |
 | Tracked | Nothing is tracked. rEFInd is pinned to a fixed release and the two themes to fixed revisions |
 
@@ -12,8 +12,8 @@
 `version` and `hash` are changed in `refind/package.nix`, and a theme only when
 its `rev` and `hash` are changed in `themes/minimal.nix` or
 `themes/regular.nix`. The flake follows the `nixos-unstable` branch of nixpkgs,
-and `pkgs.refind` comes from whatever nixpkgs the consumer passes in, unless
-the overlay is applied.
+and the module builds rEFInd from `refind/package.nix` against whatever
+nixpkgs the consumer passes in, with or without the overlay.
 
 ## Layout
 

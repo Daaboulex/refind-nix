@@ -101,7 +101,18 @@ in
   options.boot.loader.refind = {
     enable = lib.mkEnableOption "rEFInd boot manager";
 
-    package = lib.mkPackageOption pkgs "refind" { };
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = pkgs.callPackage ./refind/package.nix { };
+      defaultText = lib.literalExpression "pkgs.callPackage ./refind/package.nix { }";
+      description = ''
+        The rEFInd package to install.
+
+        The default is the rEFInd this flake carries, built from the
+        system's own nixpkgs, so it needs neither the overlay nor a
+        `refind` attribute in nixpkgs.
+      '';
+    };
 
     timeout = lib.mkOption {
       type = lib.types.int;

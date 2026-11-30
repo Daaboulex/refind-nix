@@ -39,6 +39,10 @@ Then import the module and the overlay, and switch rEFInd on:
 }
 ```
 
+The module installs the rEFInd this flake carries, built from your nixpkgs,
+whether or not the overlay is applied. The overlay provides the themes, and the
+same rEFInd as `pkgs.refind`.
+
 The module refuses a configuration that also enables systemd-boot or GRUB, so
 turn yours off. For GRUB that is `boot.loader.grub.enable = false`. Importing
 the module replaces the rEFInd module in nixpkgs, even while `enable` is false.

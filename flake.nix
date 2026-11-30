@@ -147,6 +147,25 @@
                 touch $out
               '';
 
+            eval-package-without-nixpkgs-refind =
+              let
+                testSystem = mkTest [
+                  minimalBase
+                  {
+                    nixpkgs.overlays = nixpkgs.lib.mkBefore [
+                      (_final: _prev: { refind = throw "removed from nixpkgs"; })
+                    ];
+                  }
+                ];
+                same = builtins.toJSON (
+                  testSystem.config.boot.loader.refind.package.drvPath == self.packages.${system}.refind.drvPath
+                );
+              in
+              pkgs.runCommand "eval-package-without-nixpkgs-refind" { inherit same; } ''
+                [ "$same" = true ] || { echo "FAIL: the module installs a rEFInd other than this flake's own package"; exit 1; }
+                touch $out
+              '';
+
             eval-all-options =
               let
                 testSystem = mkTest [

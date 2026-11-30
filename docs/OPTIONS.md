@@ -12,9 +12,13 @@ Type: `boolean`. Default: `false`.
 
 ### `boot.loader.refind.package`
 
-The refind package to use.
+The rEFInd package to install.
 
-Type: `package`. Default: `pkgs.refind`.
+The default is the rEFInd this flake carries, built from the
+system's own nixpkgs, so it needs neither the overlay nor a
+`refind` attribute in nixpkgs.
+
+Type: `package`. Default: `pkgs.callPackage ./refind/package.nix { }`.
 
 ### `boot.loader.refind.additionalFiles`
 
