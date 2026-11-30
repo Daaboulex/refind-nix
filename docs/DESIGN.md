@@ -3,13 +3,30 @@
 Why the module is built the way it is. The [README](../README.md) says how to
 use it.
 
+## Why it carries rEFInd and sits under `boot.refind`
+
+nixpkgs removed its rEFInd package and module. It keeps the old option path as
+a removed-option stub, which declares that path as one option, so no module can
+declare options below it, and no module outside nixpkgs can switch the stub off.
+The options therefore sit under `boot.refind`, as lanzaboote's sit under
+`boot.lanzaboote`, and the [README](../README.md) tells a configuration how to
+move.
+
+The package option defaults to the rEFInd this flake carries,
+`refind/package.nix`, built with the system's own `pkgs.callPackage`. It needs
+no `refind` attribute in nixpkgs and no overlay, and still builds against the
+consumer's nixpkgs rather than this flake's lock.
+
+On a nixpkgs that still carries its own module,
+`system/boot/loader/refind/refind.nix`, this module switches it off, even while
+`enable` is false. A configuration that still sets the old options then fails
+to evaluate instead of running nixpkgs' rEFInd installer.
+
 ## What it adds to the nixpkgs installer
 
-`installer/refind-install.py` extends the rEFInd installer in nixpkgs,
-`nixos/modules/system/boot/loader/refind/refind-install.py`. The module
-disables the nixpkgs module `system/boot/loader/refind/refind.nix`, so the two
-never declare the same options. The side effect is that importing this module
-removes the nixpkgs `boot.loader.refind` options even while `enable` is false.
+`installer/refind-install.py` extends the rEFInd installer nixpkgs carried
+until it removed its rEFInd module,
+`nixos/modules/system/boot/loader/refind/refind-install.py`.
 
 What it adds:
 
@@ -114,7 +131,7 @@ on the ESP. `shareSystemdBootKernels` points rEFInd's generation entries at the
 copies systemd-boot already wrote to `/EFI/nixos`, so only one set exists:
 
 ```nix
-boot.loader.refind = {
+boot.refind = {
   allowCoexistWithSystemdBoot = true;
   shareSystemdBootKernels = true;
   maxGenerations = 3;

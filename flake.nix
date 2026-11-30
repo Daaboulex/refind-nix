@@ -57,7 +57,7 @@
             };
           minimalBase = {
             boot.loader.efi.canTouchEfiVariables = true;
-            boot.loader.refind.enable = true;
+            boot.refind.enable = true;
             fileSystems."/" = {
               device = "/dev/sda1";
               fsType = "ext4";
@@ -140,7 +140,7 @@
             eval-defaults =
               let
                 testSystem = mkTest [ minimalBase ];
-                enabled = builtins.toJSON testSystem.config.boot.loader.refind.enable;
+                enabled = builtins.toJSON testSystem.config.boot.refind.enable;
               in
               pkgs.runCommand "eval-defaults" { inherit enabled; } ''
                 [[ "$enabled" == "true" ]] || { echo "FAIL: expected enable=true, got $enabled"; exit 1; }
@@ -158,7 +158,7 @@
                   }
                 ];
                 same = builtins.toJSON (
-                  testSystem.config.boot.loader.refind.package.drvPath == self.packages.${system}.refind.drvPath
+                  testSystem.config.boot.refind.package.drvPath == self.packages.${system}.refind.drvPath
                 );
               in
               pkgs.runCommand "eval-package-without-nixpkgs-refind" { inherit same; } ''
@@ -166,12 +166,50 @@
                 touch $out
               '';
 
+            eval-beside-removed-option-stub =
+              let
+                testSystem = mkTest [
+                  minimalBase
+                  { imports = [ (nixpkgs.lib.mkRemovedOptionModule [ "boot" "loader" "refind" ] "removed") ]; }
+                ];
+                didThrow = builtins.toJSON (throws testSystem.config.system.build.toplevel);
+              in
+              pkgs.runCommand "eval-beside-removed-option-stub" { inherit didThrow; } ''
+                [[ "$didThrow" == "false" ]] || { echo "FAIL: the module does not evaluate on a nixpkgs that declares its old option path as removed"; exit 1; }
+                touch $out
+              '';
+
+            no-old-option-path =
+              pkgs.runCommand "no-old-option-path"
+                {
+                  oldPath = nixpkgs.lib.concatStringsSep "." [
+                    "boot"
+                    "loader"
+                    "refind"
+                  ];
+                  note = "## Moving to `boot.refind`";
+                }
+                ''
+                  cd ${self}
+                  found=$(find . -type f -exec awk '
+                    FNR == 1 { inNote = 0 }
+                    FILENAME == "./README.md" && /^## / { inNote = ($0 == ENVIRON["note"]) }
+                    index($0, ENVIRON["oldPath"]) && !inNote { print FILENAME ":" FNR ": " $0 }
+                  ' {} +)
+                  if [ -n "$found" ]; then
+                    echo "FAIL: the old option path $oldPath is named outside the README section '$note':"
+                    printf '%s\n' "$found"
+                    exit 1
+                  fi
+                  touch $out
+                '';
+
             eval-all-options =
               let
                 testSystem = mkTest [
                   minimalBase
                   {
-                    boot.loader.refind = {
+                    boot.refind = {
                       timeout = 5;
                       maxGenerations = 10;
                       resolution = "1920x1080";
@@ -196,8 +234,8 @@
                     };
                   }
                 ];
-                timeout = builtins.toJSON testSystem.config.boot.loader.refind.timeout;
-                maxGenerations = builtins.toJSON testSystem.config.boot.loader.refind.maxGenerations;
+                timeout = builtins.toJSON testSystem.config.boot.refind.timeout;
+                maxGenerations = builtins.toJSON testSystem.config.boot.refind.maxGenerations;
               in
               pkgs.runCommand "eval-all-options" { inherit timeout maxGenerations; } ''
                 [[ "$timeout" == "5" ]] || { echo "FAIL: timeout expected 5, got $timeout"; exit 1; }
@@ -210,7 +248,7 @@
                 testSystem = mkTest [
                   minimalBase
                   {
-                    boot.loader.refind.extraEntries = [
+                    boot.refind.extraEntries = [
                       {
                         name = "Windows";
                         loader = ''\\EFI\\Microsoft\\Boot\\bootmgfw.efi'';
@@ -227,7 +265,7 @@
                     ];
                   }
                 ];
-                entryCount = builtins.toJSON (builtins.length testSystem.config.boot.loader.refind.extraEntries);
+                entryCount = builtins.toJSON (builtins.length testSystem.config.boot.refind.extraEntries);
               in
               pkgs.runCommand "eval-extra-entries"
                 {
@@ -257,7 +295,7 @@
                   minimalBase
                   externalInstallerBase
                   {
-                    boot.loader.refind = {
+                    boot.refind = {
                       allowCoexistWithExternalInstaller = true;
                       generateNixosEntries = false;
                       manageNvram = false;
@@ -282,7 +320,7 @@
                   minimalBase
                   {
                     boot.loader.timeout = 30;
-                    boot.loader.refind.timeout = 5;
+                    boot.refind.timeout = 5;
                   }
                 ];
               in
@@ -325,7 +363,7 @@
                 testSystem = mkTest [
                   minimalBase
                   externalInstallerBase
-                  { boot.loader.refind.allowCoexistWithExternalInstaller = true; }
+                  { boot.refind.allowCoexistWithExternalInstaller = true; }
                 ];
               in
               pkgs.runCommand "wiring-chains-after-external-installer"
@@ -341,7 +379,7 @@
               let
                 testSystem = mkTest [
                   minimalBase
-                  { boot.loader.refind.allowCoexistWithSystemdBoot = true; }
+                  { boot.refind.allowCoexistWithSystemdBoot = true; }
                 ];
               in
               pkgs.runCommand "assert-rejects-sdboot-coexist-without-sdboot"
@@ -362,8 +400,8 @@
                       minimalBase
                       {
                         boot.loader.systemd-boot.enable = true;
-                        boot.loader.refind.allowCoexistWithSystemdBoot = true;
-                        boot.loader.refind.efiInstallAsRemovable = removable;
+                        boot.refind.allowCoexistWithSystemdBoot = true;
+                        boot.refind.efiInstallAsRemovable = removable;
                         boot.loader.efi.canTouchEfiVariables = nixpkgs.lib.mkForce (!removable);
                       }
                     ]).config.boot.loader.systemd-boot.graceful;
@@ -383,7 +421,7 @@
               let
                 testSystem = mkTest [
                   minimalBase
-                  { boot.loader.refind.allowCoexistWithExternalInstaller = true; }
+                  { boot.refind.allowCoexistWithExternalInstaller = true; }
                 ];
               in
               pkgs.runCommand "assert-rejects-external-coexist-without-external"
@@ -467,7 +505,7 @@
                 (mkTest [
                   {
                     boot.loader.efi.canTouchEfiVariables = true;
-                    boot.loader.refind = {
+                    boot.refind = {
                       enable = true;
                       efiInstallAsRemovable = true;
                     };

@@ -17,7 +17,7 @@ nixpkgs the consumer passes in, with or without the overlay.
 
 ## Layout
 
-- `module.nix` declares every option under `boot.loader.refind` with its type,
+- `module.nix` declares every option under `boot.refind` with its type,
   default and description, and wires the installer into the system.
 - `installer/refind-install.py` is the installer that runs at
   `nixos-rebuild switch`.
@@ -58,6 +58,8 @@ security unit tests. The standard also builds every package as a check, so
   generation against a made-up ESP.
 - `security-rejects-*` each build a bad theme and expect `mkRefindTheme` to
   fail.
+- `no-old-option-path` proves no tracked file names the old option path
+  outside the README's section on moving to `boot.refind`.
 
 None of the checks boots a machine.
 

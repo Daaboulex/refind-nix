@@ -32,7 +32,7 @@ Then import the module and the overlay, and switch rEFInd on:
   boot.loader.systemd-boot.enable = false;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  boot.loader.refind = {
+  boot.refind = {
     enable = true;
     theme = pkgs.refind-theme-minimal;
   };
@@ -44,8 +44,18 @@ whether or not the overlay is applied. The overlay provides the themes, and the
 same rEFInd as `pkgs.refind`.
 
 The module refuses a configuration that also enables systemd-boot or GRUB, so
-turn yours off. For GRUB that is `boot.loader.grub.enable = false`. Importing
-the module replaces the rEFInd module in nixpkgs, even while `enable` is false.
+turn yours off. For GRUB that is `boot.loader.grub.enable = false`. On a
+nixpkgs that still has its own rEFInd module, importing this one switches that
+module off, even while `enable` is false.
+
+## Moving to `boot.refind`
+
+The options moved from `boot.loader.refind` to `boot.refind`. nixpkgs removed
+its rEFInd package and module and now declares `boot.loader.refind` as a
+removed option, which leaves no room for options below it, and only nixpkgs
+could lift that. Rename the prefix in your configuration: every option keeps
+its name and meaning below it, and a configuration still setting
+`boot.loader.refind` fails to evaluate.
 
 ## Switching from another boot loader
 
@@ -69,7 +79,7 @@ cannot be combined with `boot.loader.efi.canTouchEfiVariables = true`.
 
 ## Options you are likely to set
 
-| Under `boot.loader.refind` | What it is for |
+| Under `boot.refind` | What it is for |
 |---|---|
 | `theme` | A theme directory in the Nix store, such as `pkgs.refind-theme-minimal` |
 | `timeout` | Seconds the menu waits. Follows `boot.loader.timeout` unless set |
@@ -85,7 +95,7 @@ rEFInd finds other operating systems on all drives by itself. For explicit
 control, define the entries:
 
 ```nix
-boot.loader.refind.extraEntries = [
+boot.refind.extraEntries = [
   {
     name = "Windows";
     loader = "\\EFI\\Microsoft\\Boot\\bootmgfw.efi";
@@ -100,7 +110,7 @@ The overlay provides `pkgs.refind-theme-minimal` and
 `pkgs.refind-theme-regular`. Package any other theme with `mkRefindTheme`:
 
 ```nix
-boot.loader.refind.theme = pkgs.mkRefindTheme {
+boot.refind.theme = pkgs.mkRefindTheme {
   name = "my-theme";
   src = pkgs.fetchFromGitHub { owner = "..."; repo = "..."; rev = "..."; hash = "..."; };
   description = "My custom rEFInd theme";

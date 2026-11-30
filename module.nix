@@ -9,7 +9,7 @@
   ...
 }:
 let
-  cfg = config.boot.loader.refind;
+  cfg = config.boot.refind;
   efi = config.boot.loader.efi;
 
   sbctlConfigFile = (pkgs.formats.yaml { }).generate "refind-sbctl.conf" {
@@ -94,11 +94,9 @@ let
   };
 in
 {
-  # Disables upstream refind module to prevent option conflicts.
-  # Side effect: importing this module removes upstream boot.loader.refind even when enable = false.
   disabledModules = [ "system/boot/loader/refind/refind.nix" ];
 
-  options.boot.loader.refind = {
+  options.boot.refind = {
     enable = lib.mkEnableOption "rEFInd boot manager";
 
     package = lib.mkOption {
@@ -542,7 +540,7 @@ in
             assertion = !config.boot.loader.systemd-boot.enable || cfg.allowCoexistWithSystemdBoot;
             message = ''
               refind-nix: rEFInd and systemd-boot are both enabled. Set
-              `boot.loader.refind.allowCoexistWithSystemdBoot = true` to
+              `boot.refind.allowCoexistWithSystemdBoot = true` to
               opt-in to the hybrid chainload pattern (refind acts as OS
               picker; systemd-boot owns the NixOS gen menu).
             '';
@@ -571,7 +569,7 @@ in
             assertion = !(config.boot.lanzaboote.enable or false) || cfg.allowCoexistWithExternalInstaller;
             message = ''
               refind-nix: lanzaboote is enabled — set
-              `boot.loader.refind.allowCoexistWithExternalInstaller = true`
+              `boot.refind.allowCoexistWithExternalInstaller = true`
               so rEFInd installs after it instead of fighting it for
               `boot.loader.external.installHook`.
             '';

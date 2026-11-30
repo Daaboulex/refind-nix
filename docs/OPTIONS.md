@@ -4,13 +4,13 @@ Every option the modules of this flake declare. This file is generated from the 
 
 ## NixOS module
 
-### `boot.loader.refind.enable`
+### `boot.refind.enable`
 
 Whether to enable rEFInd boot manager.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.package`
+### `boot.refind.package`
 
 The rEFInd package to install.
 
@@ -20,13 +20,13 @@ system's own nixpkgs, so it needs neither the overlay nor a
 
 Type: `package`. Default: `pkgs.callPackage ./refind/package.nix { }`.
 
-### `boot.loader.refind.additionalFiles`
+### `boot.refind.additionalFiles`
 
 Extra files to copy to the ESP rEFInd directory. Keys must be relative paths.
 
 Type: `attribute set of absolute path`. Default: `{ }`. Example: `{ "tools/memtest.efi" = "${pkgs.memtest86plus.efi}/BOOTX64.efi"; }`.
 
-### `boot.loader.refind.allowCoexistWithExternalInstaller`
+### `boot.refind.allowCoexistWithExternalInstaller`
 
 Install rEFInd after an external bootloader installer that owns
 `boot.loader.external` — lanzaboote being the common case.
@@ -43,7 +43,7 @@ unified kernel images are what rEFInd should list.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.allowCoexistWithSystemdBoot`
+### `boot.refind.allowCoexistWithSystemdBoot`
 
 Allow rEFInd and systemd-boot to be enabled simultaneously.
 
@@ -61,49 +61,49 @@ explicitly when you understand the chainload setup.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.bannerScale`
+### `boot.refind.bannerScale`
 
 Banner scaling mode. null = theme or rEFInd default.
 
 Type: `null or one of "noscale", "fillscreen"`. Default: `null`.
 
-### `boot.loader.refind.defaultSelection`
+### `boot.refind.defaultSelection`
 
 Default boot entry. null = most recent. Only written if set.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.dontScanDirs`
+### `boot.refind.dontScanDirs`
 
 Directories to exclude from boot entry scanning.
 
 Type: `list of string matching the pattern [^\n\r,]+`. Default: `[ "EFI/nixos" ] ++ lib.optional generateNixosEntries (if efiInstallAsRemovable then "efi/boot/kernels" else "efi/refind/kernels")`.
 
-### `boot.loader.refind.efiInstallAsRemovable`
+### `boot.refind.efiInstallAsRemovable`
 
 Install to EFI/BOOT/bootx64.efi. Required when NVRAM writes fail. With `allowCoexistWithSystemdBoot`, systemd-boot is made graceful (mkDefault), because bootctl reports rEFInd at that path as another boot loader and a non-graceful update aborts on every systemd-boot version change.
 
 Type: `boolean`. Default: `!config.boot.loader.efi.canTouchEfiVariables`.
 
-### `boot.loader.refind.enableMouse`
+### `boot.refind.enableMouse`
 
 Enable mouse support in rEFInd.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.enableTouch`
+### `boot.refind.enableTouch`
 
 Enable touchscreen support in rEFInd.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.extraConfig`
+### `boot.refind.extraConfig`
 
 Raw lines prepended to refind.conf. WARNING: bypasses all validation — can inject include, menuentry, or any rEFInd directive. Only use for directives not covered by typed options.
 
 Type: `strings concatenated with "\n"`. Default: `""`.
 
-### `boot.loader.refind.extraDontScanDirs`
+### `boot.refind.extraDontScanDirs`
 
 Directories appended to `dontScanDirs`, keeping its computed default.
 
@@ -120,7 +120,7 @@ Example:
 ]
 ```
 
-### `boot.loader.refind.extraEntries`
+### `boot.refind.extraEntries`
 
 Manual boot entries for non-NixOS OSes (Windows, macOS, other Linux). Each becomes a rEFInd menuentry block.
 
@@ -139,109 +139,109 @@ Example:
 ]
 ```
 
-### `boot.loader.refind.extraEntries.*.disabled`
+### `boot.refind.extraEntries.*.disabled`
 
 Exclude this entry from the generated config.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.extraEntries.*.graphics`
+### `boot.refind.extraEntries.*.graphics`
 
 Force graphics mode on/off for this entry. null = omit.
 
 Type: `null or boolean`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.icon`
+### `boot.refind.extraEntries.*.icon`
 
 Path to icon file in the Nix store. null = omit.
 
 Type: `null or absolute path`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.initrd`
+### `boot.refind.extraEntries.*.initrd`
 
 initrd path on the ESP. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.loader`
+### `boot.refind.extraEntries.*.loader`
 
 EFI binary path (e.g. \EFI\Microsoft\Boot\bootmgfw.efi).
 
 Type: `string matching the pattern [^\n\r]+`.
 
-### `boot.loader.refind.extraEntries.*.name`
+### `boot.refind.extraEntries.*.name`
 
 Menu entry label displayed in rEFInd.
 
 Type: `string matching the pattern [^\n\r]+`.
 
-### `boot.loader.refind.extraEntries.*.options`
+### `boot.refind.extraEntries.*.options`
 
 Kernel/loader options string. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.ostype`
+### `boot.refind.extraEntries.*.ostype`
 
 OS type hint for rEFInd icon selection. null = omit.
 
 Type: `null or one of "Linux", "Windows", "MacOS"`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.subEntries`
+### `boot.refind.extraEntries.*.subEntries`
 
 Submenu entries nested under this entry (one level only).
 
 Type: `list of (submodule)`. Default: `[ ]`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.disabled`
+### `boot.refind.extraEntries.*.subEntries.*.disabled`
 
 Exclude this submenu entry from the generated config.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.graphics`
+### `boot.refind.extraEntries.*.subEntries.*.graphics`
 
 Graphics mode override for this submenu entry. null = omit.
 
 Type: `null or boolean`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.initrd`
+### `boot.refind.extraEntries.*.subEntries.*.initrd`
 
 initrd path for this submenu entry. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.loader`
+### `boot.refind.extraEntries.*.subEntries.*.loader`
 
 EFI binary path for this submenu entry.
 
 Type: `string matching the pattern [^\n\r]+`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.name`
+### `boot.refind.extraEntries.*.subEntries.*.name`
 
 Submenu entry label.
 
 Type: `string matching the pattern [^\n\r]+`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.options`
+### `boot.refind.extraEntries.*.subEntries.*.options`
 
 Options string for this submenu entry. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.subEntries.*.volume`
+### `boot.refind.extraEntries.*.subEntries.*.volume`
 
 Volume for this submenu entry. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.extraEntries.*.volume`
+### `boot.refind.extraEntries.*.volume`
 
 Volume label or GUID for the loader. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
-### `boot.loader.refind.generateNixosEntries`
+### `boot.refind.generateNixosEntries`
 
 Generate a menuentry per NixOS generation, copying each kernel and
 initrd to the ESP.
@@ -255,19 +255,19 @@ are removed on the next install.
 
 Type: `boolean`. Default: `true`.
 
-### `boot.loader.refind.graceful`
+### `boot.refind.graceful`
 
 Don't fail if the ESP is not mounted. Useful for first installs or removable media.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.hideUI`
+### `boot.refind.hideUI`
 
 UI elements to hide.
 
 Type: `list of (one of "banner", "label", "singleuser", "safemode", "hwtest", "arrows", "hints", "editor", "badges", "funcs", "selection", "all")`. Default: `[ ]`.
 
-### `boot.loader.refind.manageNvram`
+### `boot.refind.manageNvram`
 
 Let the installer create, replace and reorder rEFInd's NVRAM boot
 entry (requires boot.loader.efi.canTouchEfiVariables).
@@ -278,31 +278,31 @@ rollback path and must survive the switch.
 
 Type: `boolean`. Default: `true`.
 
-### `boot.loader.refind.maxGenerations`
+### `boot.refind.maxGenerations`
 
 Maximum generations in boot menu. null = unlimited. Ignored when generateNixosEntries is false.
 
 Type: `null or (positive integer, meaning >0)`. Default: `50`.
 
-### `boot.loader.refind.resolution`
+### `boot.refind.resolution`
 
 Screen resolution (e.g. "1920x1080" or "max").
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`. Example: `"1920x1080"`.
 
-### `boot.loader.refind.scanfor`
+### `boot.refind.scanfor`
 
 Boot entry types to scan for. Empty = rEFInd default.
 
 Type: `list of (one of "internal", "external", "optical", "manual", "hdbios", "biosexternal", "cd", "firmware")`. Default: `[ ]`.
 
-### `boot.loader.refind.secureBoot.enable`
+### `boot.refind.secureBoot.enable`
 
 Whether to enable signing the installed rEFInd binary with sbctl.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.secureBoot.pkiBundle`
+### `boot.refind.secureBoot.pkiBundle`
 
 Absolute path to the sbctl PKI bundle holding keys/ and GUID.
 
@@ -311,13 +311,13 @@ Secure Boot keys into the world-readable Nix store.
 
 Type: `string matching the pattern /.+`. Default: `"/var/lib/sbctl"`.
 
-### `boot.loader.refind.secureBoot.sbctlPackage`
+### `boot.refind.secureBoot.sbctlPackage`
 
 The sbctl package to use.
 
 Type: `package`. Default: `pkgs.sbctl`.
 
-### `boot.loader.refind.shareSystemdBootKernels`
+### `boot.refind.shareSystemdBootKernels`
 
 Point the generated menu entries at the kernels systemd-boot already
 copied to `/EFI/nixos`, instead of keeping a second copy of every
@@ -334,7 +334,7 @@ copy, since that file is modified after it is written.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.showTools`
+### `boot.refind.showTools`
 
 Tool entries in the second row. Order controls display order.
 
@@ -350,19 +350,19 @@ Default:
 ]
 ```
 
-### `boot.loader.refind.textOnly`
+### `boot.refind.textOnly`
 
 Text-only mode. Disables all theming.
 
 Type: `boolean`. Default: `false`.
 
-### `boot.loader.refind.theme`
+### `boot.refind.theme`
 
 Path to rEFInd theme directory in the Nix store.
 
 Type: `null or absolute path`. Default: `null`. Example: `"${pkgs.refind-theme-minimal}"`.
 
-### `boot.loader.refind.timeout`
+### `boot.refind.timeout`
 
 Seconds the rEFInd menu waits before booting its default entry.
 
@@ -371,7 +371,7 @@ chainloaded second menu can carry its own timeout.
 
 Type: `signed integer`. Default: `config.boot.loader.timeout, or 10 when that is null`.
 
-### `boot.loader.refind.useGraphicsFor`
+### `boot.refind.useGraphicsFor`
 
 OS types to boot in graphics mode. Empty = rEFInd default.
 
