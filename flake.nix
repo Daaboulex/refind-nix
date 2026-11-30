@@ -109,13 +109,34 @@
             '';
         in
         {
+          packages.refind = themePkgs.refind;
           packages.refind-theme-minimal = themePkgs.refind-theme-minimal;
           packages.refind-theme-regular = themePkgs.refind-theme-regular;
           packages.default = themePkgs.refind-theme-minimal;
 
+          pre-commit.settings.hooks = {
+            trim-trailing-whitespace.excludes = [ "\\.patch$" ];
+            typos.excludes = [ "\\.patch$" ];
+          };
+
           # rEFInd's bespoke option-eval, assertion-rejection, and theme-security
           # checks — richer than the generic std module-eval, so they stay.
           checks = {
+            refind-version-and-source =
+              let
+                inherit (self.packages.${system}) refind;
+              in
+              pkgs.runCommand "refind-version-and-source"
+                {
+                  inherit (refind) version;
+                  srcHash = refind.src.outputHash;
+                }
+                ''
+                  [ "$version" = 0.14.2 ] || { echo "FAIL: rEFInd is $version, not the 0.14.2 ported from nixpkgs"; exit 1; }
+                  [ "$srcHash" = sha256-99k86A2na4bFZygeoiW2qHkHzob/dyM8k1elIsEVyPA= ] || { echo "FAIL: the rEFInd source hash is $srcHash, not the one nixpkgs pinned for 0.14.2"; exit 1; }
+                  touch $out
+                '';
+
             eval-defaults =
               let
                 testSystem = mkTest [ minimalBase ];

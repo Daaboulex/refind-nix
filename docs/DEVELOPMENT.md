@@ -4,14 +4,16 @@
 
 | | |
 |---|---|
-| Project | Extends the nixpkgs rEFInd installer (`nixos/modules/system/boot/loader/refind/refind-install.py`), installs `pkgs.refind`, and packages the themes [EvanPurkhiser/rEFInd-minimal](https://github.com/EvanPurkhiser/rEFInd-minimal) and [bobafetthotmail/refind-theme-regular](https://github.com/bobafetthotmail/refind-theme-regular) |
+| Project | Packages [rEFInd](http://refind.sourceforge.net/) from its SourceForge release with the derivation nixpkgs carried until it removed it, extends the rEFInd installer nixpkgs carried (`nixos/modules/system/boot/loader/refind/refind-install.py`), installs `pkgs.refind`, and packages the themes [EvanPurkhiser/rEFInd-minimal](https://github.com/EvanPurkhiser/rEFInd-minimal) and [bobafetthotmail/refind-theme-regular](https://github.com/bobafetthotmail/refind-theme-regular) |
 | License | See the License section of the [README](../README.md) |
-| Tracked | Nothing is tracked. The two themes are pinned to fixed revisions |
+| Tracked | Nothing is tracked. rEFInd is pinned to a fixed release and the two themes to fixed revisions |
 
-`.github/update.json` declares no upstream. A theme moves only when its `rev`
-and `hash` are changed in `themes/minimal.nix` or `themes/regular.nix`. The
-flake follows the `nixos-unstable` branch of nixpkgs, and `pkgs.refind` comes
-from whatever nixpkgs the consumer passes in.
+`.github/update.json` declares no upstream. rEFInd moves only when its
+`version` and `hash` are changed in `refind/package.nix`, and a theme only when
+its `rev` and `hash` are changed in `themes/minimal.nix` or
+`themes/regular.nix`. The flake follows the `nixos-unstable` branch of nixpkgs,
+and `pkgs.refind` comes from whatever nixpkgs the consumer passes in, unless
+the overlay is applied.
 
 ## Layout
 
@@ -19,14 +21,17 @@ from whatever nixpkgs the consumer passes in.
   default and description, and wires the installer into the system.
 - `installer/refind-install.py` is the installer that runs at
   `nixos-rebuild switch`.
+- `refind/` holds the rEFInd derivation ported from nixpkgs and the patches it
+  applies, kept byte for byte as nixpkgs had them.
 - `lib/mkRefindTheme.nix` builds a theme and runs the 12 security checks.
 - `themes/` holds the two packaged themes.
-- `overlay.nix` exposes `mkRefindTheme`, `refind-themes`,
+- `overlay.nix` exposes `refind`, `mkRefindTheme`, `refind-themes`,
   `refind-theme-minimal` and `refind-theme-regular`.
 
 The flake exports `nixosModules.default`, `overlays.default` and, per system,
-`packages.refind-theme-minimal`, `packages.refind-theme-regular` and
-`packages.default`, which is the minimal theme.
+`packages.refind`, `packages.refind-theme-minimal`,
+`packages.refind-theme-regular` and `packages.default`, which is the minimal
+theme.
 
 ## Checks
 
@@ -35,8 +40,11 @@ nix flake check --no-eval-cache
 ```
 
 The checks are declared in `flake.nix`: eval tests, assertion tests and
-security unit tests.
+security unit tests. The standard also builds every package as a check, so
+`nix flake check` builds rEFInd.
 
+- `refind-version-and-source` proves the packaged rEFInd is the release and
+  source ported from nixpkgs.
 - `eval-*` evaluate a system with the module and read the result, several of
   them from the installer's own JSON config rather than from the option tree.
 - `assert-*` prove a conflicting configuration is refused and a valid one is

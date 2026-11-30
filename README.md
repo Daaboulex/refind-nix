@@ -2,8 +2,9 @@
 
 A NixOS module that installs and configures the rEFInd boot manager from typed
 options. It is for a UEFI machine where you want rEFInd's settings, menu
-entries and theme declared in your configuration. It extends the rEFInd
-installer in nixpkgs, installs `pkgs.refind` and packages two themes.
+entries and theme declared in your configuration. It carries rEFInd 0.14.2
+itself, since nixpkgs removed its rEFInd package and module, and packages two
+themes.
 
 It supports x86_64 and aarch64 machines. The checks in this repository evaluate
 the module, build both themes and run the installer's menu generation against a
@@ -137,4 +138,4 @@ Mac) to select the old boot loader's entry.
 
 ## License
 
-The packaging in this repository is MIT, see [LICENSE](LICENSE). `refind-theme-regular` declares GPL-3.0-only. `refind-theme-minimal` declares no licence and takes the `mkRefindTheme` default, MIT. rEFInd itself comes from nixpkgs, which declares it GPL-3.0-or-later.
+The packaging in this repository is MIT, see [LICENSE](LICENSE). `refind-theme-regular` declares GPL-3.0-only. `refind-theme-minimal` declares no licence and takes the `mkRefindTheme` default, MIT. rEFInd itself is GPL-3.0-or-later, as its derivation declares. That derivation, [refind/package.nix](refind/package.nix), was ported from [nixpkgs](https://github.com/NixOS/nixpkgs/tree/c589d36d2e568971ced3c50fd510f22e0d160e33/pkgs/by-name/re/refind), which is MIT.
