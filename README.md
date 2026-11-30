@@ -10,6 +10,13 @@ It supports x86_64 and aarch64 machines. The checks in this repository evaluate
 the module, build both themes and run the installer's menu generation against a
 made-up ESP. None of them boots a machine.
 
+rEFInd itself is dormant: its last release, 0.14.2, is from April 2024. This
+repository keeps that version building and installable for machines that
+already rely on it; it does not develop the boot manager. For a new setup, a
+boot loader nixpkgs maintains and tests, such as systemd-boot or limine, is the
+safer start. [Visor](https://github.com/IO-ZetZor/Visor-BootManager) is a newer
+graphical boot manager that may be worth a look; it has not been tried here.
+
 ## Install
 
 Add the flake:
