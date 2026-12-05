@@ -115,7 +115,6 @@
           packages.default = themePkgs.refind-theme-minimal;
 
           pre-commit.settings.hooks = {
-            trim-trailing-whitespace.excludes = [ "\\.patch$" ];
             typos.excludes = [ "\\.patch$" ];
           };
 
