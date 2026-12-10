@@ -167,13 +167,15 @@
 
             eval-beside-removed-option-stub =
               let
-                testSystem = mkTest [
-                  minimalBase
-                  { imports = [ (nixpkgs.lib.mkRemovedOptionModule [ "boot" "loader" "refind" ] "removed") ]; }
-                ];
+                testSystem = mkTest [ minimalBase ];
+                loaderOptions = testSystem.options.boot.loader;
+                stubDeclared = builtins.toJSON (
+                  loaderOptions ? refind && nixpkgs.lib.isOption loaderOptions.refind
+                );
                 didThrow = builtins.toJSON (throws testSystem.config.system.build.toplevel);
               in
-              pkgs.runCommand "eval-beside-removed-option-stub" { inherit didThrow; } ''
+              pkgs.runCommand "eval-beside-removed-option-stub" { inherit stubDeclared didThrow; } ''
+                [[ "$stubDeclared" == "true" ]] || { echo "FAIL: the locked nixpkgs does not declare the old option path as one removed option, so this check would test nothing"; exit 1; }
                 [[ "$didThrow" == "false" ]] || { echo "FAIL: the module does not evaluate on a nixpkgs that declares its old option path as removed"; exit 1; }
                 touch $out
               '';
