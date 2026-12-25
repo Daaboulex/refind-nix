@@ -6,12 +6,16 @@
 |---|---|
 | Project | Packages [rEFInd](http://refind.sourceforge.net/) from its SourceForge release with the derivation nixpkgs carried until it removed it, extends the rEFInd installer nixpkgs carried (`nixos/modules/system/boot/loader/refind/refind-install.py`), installs that rEFInd, and packages the themes [EvanPurkhiser/rEFInd-minimal](https://github.com/EvanPurkhiser/rEFInd-minimal) and [bobafetthotmail/refind-theme-regular](https://github.com/bobafetthotmail/refind-theme-regular) |
 | License | See the License section of the [README](../README.md) |
-| Tracked | Nothing is tracked. rEFInd is pinned to a fixed release and the two themes to fixed revisions |
+| Tracked | The `master` branch of rEFInd's repository on SourceForge. The two themes are pinned to fixed revisions and not tracked |
 
-`.github/update.json` declares no upstream. rEFInd moves only when its
-`version` and `hash` are changed in `refind/package.nix`, and a theme only when
-its `rev` and `hash` are changed in `themes/minimal.nix` or
-`themes/regular.nix`. The flake follows the `nixos-unstable` branch of nixpkgs,
+rEFInd moves only when its `version` and `hash` are changed in
+`refind/package.nix`, and a theme only when its `rev` and `hash` are changed in
+`themes/minimal.nix` or `themes/regular.nix`. The Update workflow changes none
+of them: it compares rEFInd's `master` with the commit in
+`upstream-version.json` and opens an issue when there is something new to look
+at. Whoever has looked writes the new commit into that file.
+
+The flake follows the `nixos-unstable` branch of nixpkgs,
 and the module builds rEFInd from `refind/package.nix` against whatever
 nixpkgs the consumer passes in, with or without the overlay.
 

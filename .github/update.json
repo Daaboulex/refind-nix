@@ -1,10 +1,11 @@
 {
   "package": "refind",
   "upstream": {
-    "type": "none"
+    "type": "git-ls-remote",
+    "url": "https://git.code.sf.net/p/refind/code",
+    "branch": "master"
   },
-  "packageFile": null,
-  "hashes": [],
+  "trackOnly": true,
   "description": "rEFInd boot manager packaged for NixOS - declarative module with typed options, theming, and ESP security validation",
   "topics": [
     "nix",
