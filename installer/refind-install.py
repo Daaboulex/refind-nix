@@ -652,7 +652,9 @@ def install_bootloader() -> None:
     # FIX #453812: only write default_selection if explicitly set
     default_selection = config("defaultSelection")
     if default_selection:
-        config_file += f"default_selection {sanitize_refind_value(default_selection)}\n"
+        config_file += (
+            f'default_selection "{sanitize_refind_value(default_selection)}"\n'
+        )
 
     config_file += "\n# NixOS boot entries start here\n"
 
