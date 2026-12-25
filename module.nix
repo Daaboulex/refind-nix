@@ -11,6 +11,7 @@
 let
   cfg = config.boot.refind;
   efi = config.boot.loader.efi;
+  systemdBootLimit = config.boot.loader.systemd-boot.configurationLimit;
 
   sbctlConfigFile = (pkgs.formats.yaml { }).generate "refind-sbctl.conf" {
     keydir = "${cfg.secureBoot.pkiBundle}/keys";
@@ -594,13 +595,12 @@ in
             assertion =
               !cfg.shareSystemdBootKernels
               || (
-                cfg.maxGenerations != null
-                && cfg.maxGenerations <= config.boot.loader.systemd-boot.configurationLimit
+                cfg.maxGenerations != null && (systemdBootLimit == null || cfg.maxGenerations <= systemdBootLimit)
               );
             message = ''
               refind-nix: shareSystemdBootKernels needs maxGenerations set and
               no larger than boot.loader.systemd-boot.configurationLimit
-              (${toString config.boot.loader.systemd-boot.configurationLimit}),
+              (${toString systemdBootLimit}),
               or rEFInd would list generations whose kernels systemd-boot has
               already pruned.
             '';

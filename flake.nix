@@ -270,10 +270,7 @@
                   everyOption
                   {
                     boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
-                    boot.loader.systemd-boot = {
-                      enable = true;
-                      configurationLimit = 10;
-                    };
+                    boot.loader.systemd-boot.enable = true;
                   }
                 ];
                 isSet =

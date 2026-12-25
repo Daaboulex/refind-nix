@@ -139,9 +139,10 @@ boot.refind = {
 };
 ```
 
-`maxGenerations` must not exceed `configurationLimit`. `extraDontScanDirs`
-hides systemd-boot from the scan, since you already chainload it through
-`extraEntries` and rEFInd would otherwise list it a second time.
+`maxGenerations` must not exceed systemd-boot's `configurationLimit`, if that
+is set. `extraDontScanDirs` hides systemd-boot from the scan, since you already
+chainload it through `extraEntries` and rEFInd would otherwise list it a second
+time.
 
 `shareSystemdBootKernels` needs `allowCoexistWithSystemdBoot`, because only
 that mode guarantees systemd-boot's installer runs first. It reads the names
@@ -154,7 +155,8 @@ resolve, so a change to the naming systemd-boot uses surfaces at
 
 `maxGenerations` must be set and no larger than systemd-boot's
 `configurationLimit`, or rEFInd would list generations whose kernels
-systemd-boot has already pruned. An XBOOTLDR partition is refused, since
+systemd-boot has already pruned. Without a limit, which is systemd-boot's
+default, it prunes none of them. An XBOOTLDR partition is refused, since
 systemd-boot puts the kernels there and not on the ESP. A generation with
 `boot.initrd.secrets` still gets its own initrd copy, because that file is
 modified after it is written.
