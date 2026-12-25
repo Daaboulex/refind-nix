@@ -207,42 +207,125 @@
 
             eval-all-options =
               let
-                testSystem = mkTest [
-                  minimalBase
-                  {
-                    boot.refind = {
-                      timeout = 5;
-                      maxGenerations = 10;
-                      resolution = "1920x1080";
-                      hideUI = [ "editor" ];
-                      showTools = [ "shutdown" ];
-                      bannerScale = "noscale";
-                      textOnly = true;
-                      scanfor = [ "manual" ];
-                      dontScanDirs = [ "EFI/test" ];
-                      useGraphicsFor = [ "linux" ];
-                      enableMouse = true;
-                      enableTouch = true;
-                      graceful = true;
-                      defaultSelection = "1";
-                      extraEntries = [
+                inherit (nixpkgs) lib;
+                everyOption.boot.refind = {
+                  enable = true;
+                  package = pkgs.emptyDirectory;
+                  timeout = 5;
+                  maxGenerations = 10;
+                  generateNixosEntries = true;
+                  shareSystemdBootKernels = true;
+                  manageNvram = false;
+                  secureBoot = {
+                    enable = true;
+                    sbctlPackage = pkgs.emptyDirectory;
+                    pkiBundle = "/var/lib/other-keys";
+                  };
+                  defaultSelection = "1";
+                  efiInstallAsRemovable = false;
+                  theme = themePkgs.refind-theme-minimal;
+                  resolution = "1920x1080";
+                  hideUI = [ "editor" ];
+                  showTools = [ "shutdown" ];
+                  bannerScale = "noscale";
+                  textOnly = true;
+                  scanfor = [ "manual" ];
+                  dontScanDirs = [ "EFI/test" ];
+                  extraDontScanDirs = [ "EFI/systemd" ];
+                  useGraphicsFor = [ "linux" ];
+                  enableMouse = true;
+                  enableTouch = true;
+                  graceful = true;
+                  extraEntries = [
+                    {
+                      name = "Windows";
+                      loader = "\\EFI\\Microsoft\\Boot\\bootmgfw.efi";
+                      initrd = "/EFI/test/initrd";
+                      options = "quiet";
+                      icon = ./LICENSE;
+                      volume = "WIN";
+                      ostype = "Windows";
+                      graphics = true;
+                      disabled = true;
+                      subEntries = [
                         {
-                          name = "Windows";
-                          loader = ''\\EFI\\Microsoft\\Boot\\bootmgfw.efi'';
-                          ostype = "Windows";
+                          name = "Text mode";
+                          loader = "/EFI/test/loader.efi";
+                          initrd = "/EFI/test/other-initrd";
+                          options = "verbose";
+                          volume = "TEXT";
+                          graphics = false;
+                          disabled = true;
                         }
                       ];
+                    }
+                  ];
+                  extraConfig = "log_level 1";
+                  additionalFiles."tools/test.efi" = ./LICENSE;
+                  allowCoexistWithSystemdBoot = true;
+                  allowCoexistWithExternalInstaller = false;
+                };
+                testSystem = mkTest [
+                  minimalBase
+                  everyOption
+                  {
+                    boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
+                    boot.loader.systemd-boot = {
+                      enable = true;
+                      configurationLimit = 10;
                     };
                   }
                 ];
-                timeout = builtins.toJSON testSystem.config.boot.refind.timeout;
-                maxGenerations = builtins.toJSON testSystem.config.boot.refind.maxGenerations;
+                isSet =
+                  path: value:
+                  path == [ ]
+                  || (
+                    if lib.head path == "*" then
+                      lib.any (isSet (lib.tail path)) value
+                    else
+                      value ? ${lib.head path} && isSet (lib.tail path) value.${lib.head path}
+                  );
+                unset = lib.filter (option: option.visible && !option.internal && !isSet option.loc everyOption) (
+                  lib.optionAttrSetToDocList testSystem.options.boot.refind
+                );
+                values = everyOption.boot.refind;
+                expected =
+                  removeAttrs values [
+                    "enable"
+                    "package"
+                    "efiInstallAsRemovable"
+                    "secureBoot"
+                    "allowCoexistWithSystemdBoot"
+                    "allowCoexistWithExternalInstaller"
+                  ]
+                  // {
+                    refindPath = values.package;
+                    efiRemovable = values.efiInstallAsRemovable;
+                    sign = {
+                      sbctlPath = values.secureBoot.sbctlPackage;
+                      inherit (values.secureBoot) pkiBundle;
+                    };
+                  };
               in
-              pkgs.runCommand "eval-all-options" { inherit timeout maxGenerations; } ''
-                [[ "$timeout" == "5" ]] || { echo "FAIL: timeout expected 5, got $timeout"; exit 1; }
-                [[ "$maxGenerations" == "10" ]] || { echo "FAIL: maxGenerations expected 10, got $maxGenerations"; exit 1; }
-                touch $out
-              '';
+              pkgs.runCommand "eval-all-options"
+                {
+                  nativeBuildInputs = [ pkgs.jq ];
+                  unset = lib.concatMapStringsSep ", " (option: option.name) unset;
+                  refused = failedAssertionsOf testSystem;
+                  expected = builtins.toJSON expected;
+                  json = installerConfigOf testSystem "all-options-install-json";
+                }
+                ''
+                  [ -z "$unset" ] || { echo "FAIL: this check gives no value to $unset"; exit 1; }
+                  [ -z "$refused" ] || { echo "FAIL: the module refuses the values this check gives: $refused"; exit 1; }
+                  lost=$(jq --argjson expected "$expected" '
+                    del(.sign.configFile) as $installer
+                    | $expected
+                    | with_entries(select(.value != $installer[.key]) | .value = { set: .value, installer: $installer[.key] })
+                  ' "$json")
+                  [ "$lost" = "{}" ] || { echo "FAIL: the installer does not get what these options are set to:"; echo "$lost"; exit 1; }
+                  touch $out
+                '';
 
             eval-extra-entries =
               let
