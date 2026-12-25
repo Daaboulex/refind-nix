@@ -57,8 +57,13 @@ base directory in both layouts, `efi/boot` when `efiInstallAsRemovable` is set
 and `efi/refind` otherwise, and puts the rEFInd binary in the same directory as
 its config.
 
-nixpkgs #453812 concerns the `default_selection` override. Here
-`default_selection` is written only when `defaultSelection` is set.
+nixpkgs #453812 concerns the `default_selection` override. Here the generated
+`default_selection` comes first in `refind.conf`, and rEFInd takes the last one
+it reads, so one in `extraConfig` or `defaultSelection` wins.
+
+The generated one names the generation that is being installed. Without it
+rEFInd starts whatever it started last, so a rebuild followed by a reboot would
+start the system from before the rebuild.
 
 ## Writing to the ESP
 

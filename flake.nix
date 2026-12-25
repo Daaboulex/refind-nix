@@ -703,10 +703,28 @@
                       profiles, "system-" + str(gen) + "-link"
                   )
 
-                  plain_text = mod.generate_config_entry("system", 1, "default profile")
-                  spec_text = mod.generate_config_entry("system", 2, "default profile")
+                  plain_text = mod.generate_config_entry("system", 1)
+                  spec_text = mod.generate_config_entry("system", 2)
                   both = plain_text + spec_text
                   failures = []
+
+                  special = os.path.join(profiles, "system-2-link", "specialisation", "tiny")
+                  os.makedirs(special)
+                  listed = [("system", [1, 2])]
+                  newest = mod.generation_title("system", 2)
+                  for toplevel, title in (
+                      (os.path.join(profiles, "system-1-link"), mod.generation_title("system", 1)),
+                      (os.path.join(profiles, "system-2-link"), newest),
+                      (special, newest),
+                      (root, None),
+                  ):
+                      found = mod.installed_title(listed, toplevel)
+                      if found != title:
+                          failures.append(f"installing {toplevel} makes {found} the default, not {title}")
+                  if newest not in spec_text:
+                      failures.append("the default names a title no entry carries: " + newest)
+                  if newest in mod.generation_title("system", 20):
+                      failures.append("generation 2 as the default also selects generation 20")
 
                   for line in both.splitlines():
                       stripped = line.strip()
@@ -792,7 +810,7 @@
                   mod.install_config["efiMountPoint"] = shared_esp
                   mod.install_config["shareSystemdBootKernels"] = True
                   mod.refind_dir = shared_dir
-                  shared_text = mod.generate_config_entry("system", 1, "default profile")
+                  shared_text = mod.generate_config_entry("system", 1)
                   mod.verify_generated_paths(shared_text, shared_esp)
                   for line in shared_text.splitlines():
                       stripped = line.strip()

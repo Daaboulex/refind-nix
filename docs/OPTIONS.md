@@ -69,7 +69,7 @@ Type: `null or one of "noscale", "fillscreen"`. Default: `null`.
 
 ### `boot.refind.defaultSelection`
 
-Default boot entry. null = most recent. Only written if set.
+The entry rEFInd starts when nobody picks one: a part of its title, or several separated by commas. null = the NixOS generation that was installed last, or after a rollback the one rolled back to. `+` = whatever was started last, which is what rEFInd does on its own and what it does here when `generateNixosEntries` is off. For a default that changes with the time of day write rEFInd's own `default_selection` lines in `extraConfig`.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
