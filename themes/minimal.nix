@@ -6,7 +6,7 @@
 
 mkRefindTheme {
   name = "minimal";
-  version = "unstable-2024-01-15";
+  version = "unstable-2026-03-02";
   src = fetchFromGitHub {
     owner = "EvanPurkhiser";
     repo = "rEFInd-minimal";

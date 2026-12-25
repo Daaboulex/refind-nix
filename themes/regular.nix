@@ -53,7 +53,7 @@ let
 in
 mkRefindTheme {
   name = "regular";
-  version = "unstable-2026-08-01";
+  version = "unstable-2026-08-02";
   src = selected;
   description = "Regular rEFInd theme (Munlik), ${iconSize} icons, ${variant} variant";
   license = lib.licenses.gpl3Only;
