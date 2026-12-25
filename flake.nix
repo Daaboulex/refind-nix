@@ -70,6 +70,95 @@
               installHook = "${pkgs.writeShellScript "fake-external-install" "echo external-installer-ran"}";
             };
           };
+          everyOption = {
+            boot.loader.efi.canTouchEfiVariables = nixpkgs.lib.mkForce false;
+            boot.loader.systemd-boot.enable = true;
+            boot.refind = {
+              enable = true;
+              package = pkgs.emptyDirectory;
+              timeout = 5;
+              maxGenerations = 10;
+              generateNixosEntries = true;
+              shareSystemdBootKernels = true;
+              manageNvram = true;
+              secureBoot = {
+                enable = true;
+                sbctlPackage = pkgs.emptyDirectory;
+                pkiBundle = "/etc/secureboot";
+              };
+              defaultSelection = "Arch Linux";
+              efiInstallAsRemovable = true;
+              theme = themePkgs.refind-theme-minimal;
+              resolution = "1920x1080";
+              hideUI = [
+                "hints"
+                "editor"
+              ];
+              showTools = [
+                "reboot"
+                "firmware"
+              ];
+              bannerScale = "fillscreen";
+              textOnly = true;
+              scanfor = [
+                "manual"
+                "external"
+              ];
+              dontScanDirs = [ "EFI/nixos" ];
+              extraDontScanDirs = [ "EFI/systemd" ];
+              useGraphicsFor = [ "linux" ];
+              enableMouse = true;
+              enableTouch = true;
+              graceful = true;
+              extraEntries = [
+                {
+                  name = "Arch Linux";
+                  loader = "/vmlinuz-linux";
+                  initrd = "/initramfs-linux.img";
+                  options = "root=LABEL=arch rw";
+                  icon = "${themePkgs.refind-theme-minimal}/icons/os_arch.png";
+                  volume = "arch";
+                  ostype = "Linux";
+                  graphics = true;
+                  disabled = true;
+                  subEntries = [
+                    {
+                      name = "Terminal";
+                      loader = "/vmlinuz-linux-lts";
+                      initrd = "/initramfs-linux-lts.img";
+                      options = "root=LABEL=arch rw systemd.unit=multi-user.target";
+                      volume = "arch-lts";
+                      graphics = false;
+                      disabled = true;
+                    }
+                  ];
+                }
+              ];
+              extraConfig = "log_level 1";
+              additionalFiles."docs/LICENSE.txt" = ./LICENSE;
+              allowCoexistWithSystemdBoot = true;
+              allowCoexistWithExternalInstaller = false;
+            };
+          };
+          ukiNative = {
+            imports = [ externalInstallerBase ];
+            boot.refind = {
+              allowCoexistWithExternalInstaller = true;
+              generateNixosEntries = false;
+              manageNvram = false;
+              secureBoot.enable = true;
+            };
+          };
+          moduleEval =
+            settings:
+            inputs.std.lib.nixosModuleCheck {
+              inherit nixpkgs system;
+              module = self.nixosModules.default;
+              config.imports = [
+                minimalBase
+                settings
+              ];
+            };
           # Follows the real install path — the bootloader hook the system
           # would run — to the installer's own config, so a check sees what
           # the installer sees rather than what the option tree claims.
@@ -205,73 +294,15 @@
                   touch $out
                 '';
 
+            module-eval-every-option = moduleEval everyOption;
+            module-eval-uki-native = moduleEval ukiNative;
+
             eval-all-options =
               let
                 inherit (nixpkgs) lib;
-                everyOption.boot.refind = {
-                  enable = true;
-                  package = pkgs.emptyDirectory;
-                  timeout = 5;
-                  maxGenerations = 10;
-                  generateNixosEntries = true;
-                  shareSystemdBootKernels = true;
-                  manageNvram = false;
-                  secureBoot = {
-                    enable = true;
-                    sbctlPackage = pkgs.emptyDirectory;
-                    pkiBundle = "/var/lib/other-keys";
-                  };
-                  defaultSelection = "1";
-                  efiInstallAsRemovable = false;
-                  theme = themePkgs.refind-theme-minimal;
-                  resolution = "1920x1080";
-                  hideUI = [ "editor" ];
-                  showTools = [ "shutdown" ];
-                  bannerScale = "noscale";
-                  textOnly = true;
-                  scanfor = [ "manual" ];
-                  dontScanDirs = [ "EFI/test" ];
-                  extraDontScanDirs = [ "EFI/systemd" ];
-                  useGraphicsFor = [ "linux" ];
-                  enableMouse = true;
-                  enableTouch = true;
-                  graceful = true;
-                  extraEntries = [
-                    {
-                      name = "Windows";
-                      loader = "\\EFI\\Microsoft\\Boot\\bootmgfw.efi";
-                      initrd = "/EFI/test/initrd";
-                      options = "quiet";
-                      icon = ./LICENSE;
-                      volume = "WIN";
-                      ostype = "Windows";
-                      graphics = true;
-                      disabled = true;
-                      subEntries = [
-                        {
-                          name = "Text mode";
-                          loader = "/EFI/test/loader.efi";
-                          initrd = "/EFI/test/other-initrd";
-                          options = "verbose";
-                          volume = "TEXT";
-                          graphics = false;
-                          disabled = true;
-                        }
-                      ];
-                    }
-                  ];
-                  extraConfig = "log_level 1";
-                  additionalFiles."tools/test.efi" = ./LICENSE;
-                  allowCoexistWithSystemdBoot = true;
-                  allowCoexistWithExternalInstaller = false;
-                };
                 testSystem = mkTest [
                   minimalBase
                   everyOption
-                  {
-                    boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
-                    boot.loader.systemd-boot.enable = true;
-                  }
                 ];
                 isSet =
                   path: value:
@@ -308,13 +339,11 @@
                 {
                   nativeBuildInputs = [ pkgs.jq ];
                   unset = lib.concatMapStringsSep ", " (option: option.name) unset;
-                  refused = failedAssertionsOf testSystem;
                   expected = builtins.toJSON expected;
                   json = installerConfigOf testSystem "all-options-install-json";
                 }
                 ''
                   [ -z "$unset" ] || { echo "FAIL: this check gives no value to $unset"; exit 1; }
-                  [ -z "$refused" ] || { echo "FAIL: the module refuses the values this check gives: $refused"; exit 1; }
                   lost=$(jq --argjson expected "$expected" '
                     del(.sign.configFile) as $installer
                     | $expected
@@ -374,15 +403,7 @@
               let
                 testSystem = mkTest [
                   minimalBase
-                  externalInstallerBase
-                  {
-                    boot.refind = {
-                      allowCoexistWithExternalInstaller = true;
-                      generateNixosEntries = false;
-                      manageNvram = false;
-                      secureBoot.enable = true;
-                    };
-                  }
+                  ukiNative
                 ];
               in
               pkgs.runCommand "eval-uki-native-installer-config"

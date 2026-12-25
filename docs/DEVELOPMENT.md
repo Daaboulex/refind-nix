@@ -45,11 +45,14 @@ security unit tests. The standard also builds every package as a check, so
 
 - `refind-version-and-source` proves the packaged rEFInd is the release and
   source ported from nixpkgs.
+- `module-eval-*` evaluate a whole system with the module. `everyOption` in
+  `flake.nix` sets every option once, for rEFInd in front of systemd-boot.
+  `ukiNative` is the case beside an external installer, which excludes the
+  first. A new option is added to `everyOption`.
 - `eval-*` evaluate a system with the module and read the result, several of
   them from the installer's own JSON config rather than from the option tree.
-  `eval-all-options` sets every option. It fails on an option the module
-  declares and it does not set, and on a value that does not reach the
-  installer, so a new option is added there too.
+  `eval-all-options` fails on an option the module declares and `everyOption`
+  does not set, and on a value that does not reach the installer.
 - `assert-*` prove a conflicting configuration is refused and a valid one is
   accepted.
 - `wiring-chains-after-external-installer` proves the chained install script
