@@ -81,7 +81,7 @@ Type: `list of string matching the pattern [^\n\r,]+`. Default: `[ "EFI/nixos" ]
 
 ### `boot.refind.efiInstallAsRemovable`
 
-Install to EFI/BOOT/bootx64.efi. Required when NVRAM writes fail. With `allowCoexistWithSystemdBoot`, systemd-boot is made graceful (mkDefault), because bootctl reports rEFInd at that path as another boot loader and a non-graceful update aborts on every systemd-boot version change.
+Install to the firmware fallback path: `EFI/BOOT/BOOTX64.EFI` on x86_64, `EFI/BOOT/BOOTAA64.EFI` on aarch64. Required when NVRAM writes fail. With `allowCoexistWithSystemdBoot`, systemd-boot is made graceful (mkDefault), because bootctl reports rEFInd at that path as another boot loader and a non-graceful update aborts on every systemd-boot version change.
 
 Type: `boolean`. Default: `!config.boot.loader.efi.canTouchEfiVariables`.
 

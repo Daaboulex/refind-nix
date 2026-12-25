@@ -204,7 +204,7 @@ in
     efiInstallAsRemovable = lib.mkEnableOption null // {
       default = !efi.canTouchEfiVariables;
       defaultText = lib.literalExpression "!config.boot.loader.efi.canTouchEfiVariables";
-      description = "Install to EFI/BOOT/bootx64.efi. Required when NVRAM writes fail. With `allowCoexistWithSystemdBoot`, systemd-boot is made graceful (mkDefault), because bootctl reports rEFInd at that path as another boot loader and a non-graceful update aborts on every systemd-boot version change.";
+      description = "Install to the firmware fallback path: `EFI/BOOT/BOOTX64.EFI` on x86_64, `EFI/BOOT/BOOTAA64.EFI` on aarch64. Required when NVRAM writes fail. With `allowCoexistWithSystemdBoot`, systemd-boot is made graceful (mkDefault), because bootctl reports rEFInd at that path as another boot loader and a non-graceful update aborts on every systemd-boot version change.";
     };
 
     theme = lib.mkOption {
