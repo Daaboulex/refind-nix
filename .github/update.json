@@ -5,11 +5,6 @@
   },
   "packageFile": null,
   "hashes": [],
-  "verify": {
-    "binary": null,
-    "args": null,
-    "check": "eval"
-  },
   "description": "rEFInd boot manager packaged for NixOS - declarative module with typed options, theming, and ESP security validation",
   "topics": [
     "nix",
