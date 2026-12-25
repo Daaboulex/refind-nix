@@ -137,8 +137,6 @@ those two are set through `hideUI` and `showTools`.
 
 ## Known limits
 
-- rEFInd 0.14.2 shows duplicate tool entries. This affects all distributions.
-  Downgrade rEFInd to 0.14.0.2, or use `hideUI` to reduce clutter.
 - Each NixOS generation copies a kernel (about 12 MB) and an initrd (25 to
   200 MB) to the ESP. With NVIDIA drivers the initrd is about 192 MB, so a
   500 MB ESP holds only 2 or 3 generations. Set `maxGenerations` accordingly.

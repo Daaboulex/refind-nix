@@ -233,8 +233,6 @@ in
           "hints"
           "editor"
           "badges"
-          "funcs"
-          "selection"
           "all"
         ]
       );

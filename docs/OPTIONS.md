@@ -265,7 +265,7 @@ Type: `boolean`. Default: `false`.
 
 UI elements to hide.
 
-Type: `list of (one of "banner", "label", "singleuser", "safemode", "hwtest", "arrows", "hints", "editor", "badges", "funcs", "selection", "all")`. Default: `[ ]`.
+Type: `list of (one of "banner", "label", "singleuser", "safemode", "hwtest", "arrows", "hints", "editor", "badges", "all")`. Default: `[ ]`.
 
 ### `boot.refind.manageNvram`
 
