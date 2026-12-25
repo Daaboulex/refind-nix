@@ -66,12 +66,18 @@ security unit tests. The standard also builds every package as a check, so
   directory, and that the regular theme ships the files its `theme.conf` names.
 - `installer-entry-paths-resolve-from-esp-root` runs the installer's entry
   generation against a made-up ESP.
+- `vm-boot`, on x86_64, installs rEFInd on the disk of a virtual machine and
+  boots through it. It then installs a new generation, rolls back, and sets
+  `defaultSelection`, with a restart after each to see which system starts. On
+  aarch64 start it by name on a machine with KVM:
+  `nix build -L .#vm.boot`.
 - `security-rejects-*` each build a bad theme and expect `mkRefindTheme` to
   fail.
 - `no-old-option-path` proves no tracked file names the old option path
   outside the README's section on moving to `boot.refind`.
 
-None of the checks boots a machine.
+No check covers `allowCoexistWithSystemdBoot`, lanzaboote or Secure Boot in a
+running machine.
 
 ## Tooling and CI
 

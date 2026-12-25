@@ -8,7 +8,8 @@ themes.
 
 It supports x86_64 and aarch64 machines. The checks in this repository evaluate
 the module, build both themes and run the installer's menu generation against a
-made-up ESP. None of them boots a machine.
+made-up ESP. On x86_64 one also boots a virtual machine through rEFInd, installs
+a new generation, rolls back, and looks at which system starts each time.
 
 rEFInd's last release, 0.14.2, is from April 2024, and its repository sees a fix
 now and then. This repository keeps that version building and installable for

@@ -207,6 +207,67 @@
             typos.excludes = [ "\\.patch$" ];
           };
 
+          std.vm.boot = {
+            nodes.machine = {
+              imports = [ self.nixosModules.default ];
+              virtualisation = {
+                useBootLoader = true;
+                useEFIBoot = true;
+              };
+              boot.loader.efi.canTouchEfiVariables = true;
+              boot.refind = {
+                enable = true;
+                timeout = 1;
+              };
+              specialisation = {
+                second.configuration.environment.etc.generation.text = "second";
+                pinned.configuration = {
+                  environment.etc.generation.text = "pinned";
+                  boot.refind.defaultSelection = "(Generation 1)";
+                };
+              };
+            };
+            testScript =
+              { nodes, ... }:
+              let
+                system = name: nodes.machine.specialisation.${name}.configuration.system.build.toplevel;
+              in
+              ''
+                def rebuild(arguments):
+                    machine.succeed(f"nixos-rebuild boot {arguments}")
+                    machine.shutdown()
+                    booted_by_refind()
+
+
+                def booted_by_refind():
+                    machine.wait_for_unit("multi-user.target")
+                    entries = machine.succeed("${pkgs.lib.getExe pkgs.efibootmgr}")
+                    current = entries.split("BootCurrent: ")[1].split()[0]
+                    assert f"Boot{current}* rEFInd" in entries, entries
+                    options = machine.succeed("cat /proc/cmdline")
+                    assert r"initrd=\efi\refind\kernels" in options, options
+
+
+                with subtest("the firmware starts rEFInd, and rEFInd starts the system"):
+                    booted_by_refind()
+                    machine.fail("test -e /etc/generation")
+
+                with subtest("a new generation is the one that boots next"):
+                    rebuild("--store-path ${system "second"}")
+                    machine.succeed("grep -qx second /etc/generation")
+                    entries = machine.succeed("grep -c ^menuentry /boot/efi/refind/refind.conf").strip()
+                    assert entries == "2", machine.succeed("cat /boot/efi/refind/refind.conf")
+
+                with subtest("after a rollback the older generation boots next"):
+                    rebuild("--rollback --no-reexec")
+                    machine.fail("test -e /etc/generation")
+
+                with subtest("a chosen default wins over the newest generation"):
+                    rebuild("--store-path ${system "pinned"}")
+                    machine.fail("test -e /etc/generation")
+              '';
+          };
+
           # rEFInd's bespoke option-eval, assertion-rejection, and theme-security
           # checks — richer than the generic std module-eval, so they stay.
           checks = {
