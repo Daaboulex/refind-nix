@@ -11,6 +11,7 @@
   variant ? null,
   themeDir ? ".",
   description ? "rEFInd theme",
+  homepage ? null,
   license ? lib.licenses.mit,
   maintainers ? [ ],
 }:
@@ -189,5 +190,6 @@ stdenvNoCC.mkDerivation {
   meta = {
     inherit description license maintainers;
     platforms = lib.platforms.linux;
-  };
+  }
+  // lib.optionalAttrs (homepage != null) { inherit homepage; };
 }

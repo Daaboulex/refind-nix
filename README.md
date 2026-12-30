@@ -160,4 +160,4 @@ Mac) to select the old boot loader's entry.
 
 ## License
 
-The packaging in this repository is MIT, see [LICENSE](LICENSE). `refind-theme-regular` declares GPL-3.0-only. `refind-theme-minimal` declares no licence and takes the `mkRefindTheme` default, MIT. rEFInd itself is GPL-3.0-or-later, as its derivation declares. That derivation, [refind/package.nix](refind/package.nix), was ported from [nixpkgs](https://github.com/NixOS/nixpkgs/tree/c589d36d2e568971ced3c50fd510f22e0d160e33/pkgs/by-name/re/refind), which is MIT.
+The packaging in this repository is MIT, see [LICENSE](LICENSE). `refind-theme-minimal` is MIT. `refind-theme-regular` ships the licences of its fonts, AGPL-3.0, OFL-1.1 and the Ubuntu Font Licence, and names none for its icons. rEFInd itself is GPL-3.0-or-later, as its derivation declares. That derivation, [refind/package.nix](refind/package.nix), was ported from [nixpkgs](https://github.com/NixOS/nixpkgs/tree/c589d36d2e568971ced3c50fd510f22e0d160e33/pkgs/by-name/re/refind), which is MIT.

@@ -50,5 +50,10 @@ mkRefindTheme {
   inherit version;
   src = selected;
   description = "Regular rEFInd theme (Munlik), ${iconSize} icons, ${variant} variant";
-  license = lib.licenses.gpl3Only;
+  homepage = "https://github.com/bobafetthotmail/refind-theme-regular";
+  license = with lib.licenses; [
+    agpl3Only
+    ofl
+    ufl
+  ];
 }
