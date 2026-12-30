@@ -13,6 +13,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.git-hooks.follows = "git-hooks";
     };
+    refind-theme-minimal = {
+      url = "github:EvanPurkhiser/rEFInd-minimal";
+      flake = false;
+    };
+    refind-theme-regular = {
+      url = "github:bobafetthotmail/refind-theme-regular";
+      flake = false;
+    };
   };
 
   outputs =

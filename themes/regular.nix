@@ -2,7 +2,8 @@
 {
   lib,
   mkRefindTheme,
-  fetchFromGitHub,
+  source,
+  version,
   runCommand,
   writeText,
   iconSize ? "256-96",
@@ -14,13 +15,6 @@ let
   bigIconSize = lib.head (lib.splitString "-" iconSize);
   smallIconSize = lib.last (lib.splitString "-" iconSize);
   suffix = lib.optionalString (variant != "light") "_${variant}";
-
-  src = fetchFromGitHub {
-    owner = "bobafetthotmail";
-    repo = "refind-theme-regular";
-    rev = "ed76f1e6d1bfe790ea7333fe5886fa7af126475d";
-    hash = "sha256-Qo3/Y1ga1/+joasXilr56lBnc1WUjd1Kubv647pt/qQ=";
-  };
 
   themeConf = writeText "theme.conf" ''
     icons_dir themes/active/icons
@@ -34,8 +28,8 @@ let
 
   selected = runCommand "refind-theme-regular-${iconSize}-${variant}" { } ''
     install -d $out/icons $out/fonts
-    cp ${src}/icons/${iconSize}/*.png $out/icons/
-    cp ${src}/fonts/${font} $out/fonts/
+    cp ${source}/icons/${iconSize}/*.png $out/icons/
+    cp ${source}/fonts/${font} $out/fonts/
     cp ${themeConf} $out/theme.conf
 
     for required in \
@@ -53,7 +47,7 @@ let
 in
 mkRefindTheme {
   name = "regular";
-  version = "unstable-2026-08-02";
+  inherit version;
   src = selected;
   description = "Regular rEFInd theme (Munlik), ${iconSize} icons, ${variant} variant";
   license = lib.licenses.gpl3Only;

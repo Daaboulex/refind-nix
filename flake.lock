@@ -134,11 +134,45 @@
         "type": "github"
       }
     },
+    "refind-theme-minimal": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798117581,
+        "narHash": "sha256-RhAo1UJGboXHAse9/+d038jtdCRhFDUPo77KplK2oww=",
+        "owner": "EvanPurkhiser",
+        "repo": "rEFInd-minimal",
+        "rev": "99ec0f10057c4133cc47f4ec57b3cf537fbd22bc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "EvanPurkhiser",
+        "repo": "rEFInd-minimal",
+        "type": "github"
+      }
+    },
+    "refind-theme-regular": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1785676047,
+        "narHash": "sha256-Qo3/Y1ga1/+joasXilr56lBnc1WUjd1Kubv647pt/qQ=",
+        "owner": "bobafetthotmail",
+        "repo": "refind-theme-regular",
+        "rev": "ed76f1e6d1bfe790ea7333fe5886fa7af126475d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bobafetthotmail",
+        "repo": "refind-theme-regular",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "nixpkgs": "nixpkgs",
+        "refind-theme-minimal": "refind-theme-minimal",
+        "refind-theme-regular": "refind-theme-regular",
         "std": "std"
       }
     },
