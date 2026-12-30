@@ -76,6 +76,7 @@ let
       theme = if cfg.theme != null then toString cfg.theme else null;
       inherit (cfg) resolution;
       inherit (cfg) scanfor;
+      inherit (cfg) fileSystemDrivers;
       inherit (cfg) dontScanDirs;
       inherit (cfg) extraDontScanDirs;
       inherit (cfg) useGraphicsFor;
@@ -303,6 +304,32 @@ in
       );
       default = [ ];
       description = "Boot entry types to scan for. Empty = rEFInd default.";
+    };
+
+    fileSystemDrivers = lib.mkOption {
+      type = lib.types.nullOr (
+        lib.types.listOf (
+          lib.types.enum [
+            "btrfs"
+            "ext2"
+            "ext4"
+            "hfs"
+            "iso9660"
+            "ntfs"
+            "reiserfs"
+          ]
+        )
+      );
+      default = null;
+      example = [ "ext4" ];
+      description = ''
+        File systems rEFInd can read besides the ESP's own. The firmware reads
+        FAT alone, so another Linux whose kernel lies on ext4 or btrfs shows
+        up in the menu only with the driver for it.
+
+        `null` leaves the drivers folder on the ESP as it is. A list makes the
+        folder hold these drivers and no other.
+      '';
     };
 
     dontScanDirs = lib.mkOption {

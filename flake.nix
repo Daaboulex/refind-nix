@@ -218,6 +218,11 @@
               boot.refind = {
                 enable = true;
                 timeout = 1;
+                fileSystemDrivers = [ "ext4" ];
+                showTools = [
+                  "gptsync"
+                  "reboot"
+                ];
               };
               specialisation = {
                 second.configuration.environment.etc.generation.text = "second";
@@ -251,6 +256,13 @@
                 with subtest("the firmware starts rEFInd, and rEFInd starts the system"):
                     booted_by_refind()
                     machine.fail("test -e /etc/generation")
+
+                with subtest("the chosen driver and tool are beside rEFInd"):
+                    refind = "/boot/efi/refind"
+                    drivers = machine.succeed(f"ls {refind}/drivers_*").split()
+                    assert [name.split("_")[0] for name in drivers] == ["ext4"], drivers
+                    machine.succeed(f"test -s {refind}/tools/gptsync_*.efi")
+                    machine.succeed(f"grep -qx 'also_scan_tool_dirs efi/refind/tools' {refind}/refind.conf")
 
                 with subtest("a new generation is the one that boots next"):
                     rebuild("--store-path ${system "second"}")

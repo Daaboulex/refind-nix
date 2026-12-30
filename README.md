@@ -95,6 +95,7 @@ cannot be combined with `boot.loader.efi.canTouchEfiVariables = true`.
 | `maxGenerations` | How many NixOS generations the menu lists. 50 unless set |
 | `hideUI` | Interface elements to hide, such as `hints`, `arrows`, `label`, `badges` |
 | `showTools` | Tools in the second row, such as `shutdown`, `reboot`, `firmware` |
+| `fileSystemDrivers` | File systems to read, such as `ext4`, so that another Linux shows up |
 
 Every option, with its type and default: [docs/OPTIONS.md](docs/OPTIONS.md).
 

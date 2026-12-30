@@ -472,6 +472,34 @@ def install_stock_assets() -> None:
         fsync_directory(dest)
 
 
+def install_drivers_and_tools(platform_file: str) -> None:
+    """platform_file is the end every rEFInd binary of this platform shares, such as x64.efi."""
+    platform = platform_file.removesuffix(".efi")
+    stock = os.path.join(str(config("refindPath")), "share", "refind")
+    sign = config("sign") is not None
+
+    drivers = config("fileSystemDrivers")
+    if drivers is not None:
+        dest = os.path.join(refind_dir, f"drivers_{platform}")
+        if os.path.isdir(dest):
+            for name in os.listdir(dest):
+                paths.setdefault(os.path.join(dest, name), False)
+        for driver in drivers:
+            name = f"{driver}_{platform_file}"
+            copy_file(
+                os.path.join(stock, f"drivers_{platform}", name),
+                os.path.join(dest, name),
+                sign=sign,
+            )
+
+    gptsync = f"gptsync_{platform_file}"
+    dest = os.path.join(refind_dir, "tools", gptsync)
+    if "gptsync" in config("showTools"):
+        copy_file(os.path.join(stock, f"tools_{platform}", gptsync), dest, sign=sign)
+    elif os.path.exists(dest):
+        paths.setdefault(dest, False)
+
+
 def validate_theme(theme_dir: str) -> None:
     """Runtime safety checks for themes not built with mkRefindTheme."""
     for dirpath, _, filenames in os.walk(theme_dir):
@@ -659,6 +687,9 @@ def install_bootloader(toplevel: str) -> None:
     show_tools = config("showTools")
     if show_tools:
         config_file += f"showtools {','.join(show_tools)}\n"
+        if "gptsync" in show_tools:
+            tools = os.path.relpath(os.path.join(refind_dir, "tools"), efi_mount)
+            config_file += f"also_scan_tool_dirs {tools}\n"
 
     scanfor = config("scanfor")
     if scanfor:
@@ -765,6 +796,7 @@ def install_bootloader(toplevel: str) -> None:
     )
 
     copy_file(efi_path, dest_path, sign=config("sign") is not None)
+    install_drivers_and_tools(efi_file.removeprefix("refind_"))
 
     manage_nvram = config("manageNvram")
 

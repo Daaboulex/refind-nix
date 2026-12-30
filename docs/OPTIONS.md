@@ -241,6 +241,25 @@ Volume label or GUID for the loader. null = omit.
 
 Type: `null or string matching the pattern [^\n\r]+`. Default: `null`.
 
+### `boot.refind.fileSystemDrivers`
+
+File systems rEFInd can read besides the ESP's own. The firmware reads
+FAT alone, so another Linux whose kernel lies on ext4 or btrfs shows
+up in the menu only with the driver for it.
+
+`null` leaves the drivers folder on the ESP as it is. A list makes the
+folder hold these drivers and no other.
+
+Type: `null or (list of (one of "btrfs", "ext2", "ext4", "hfs", "iso9660", "ntfs", "reiserfs"))`. Default: `null`.
+
+Example:
+
+```nix
+[
+  "ext4"
+]
+```
+
 ### `boot.refind.generateNixosEntries`
 
 Generate a menuentry per NixOS generation, copying each kernel and

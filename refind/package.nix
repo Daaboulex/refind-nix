@@ -8,6 +8,10 @@
   openssl,
   withSbsigntool ? false, # currently, cross compiling sbsigntool is broken, so default to false
   sbsigntool,
+  gptfdisk,
+  mokutil,
+  ncurses,
+  python3,
   makeWrapper,
   installShellFiles,
 }:
@@ -83,7 +87,10 @@ stdenv.mkDerivation (finalAttrs: {
     installShellFiles
   ];
 
-  buildInputs = [ gnu-efi ];
+  buildInputs = [
+    gnu-efi
+    python3
+  ];
 
   hardeningDisable = [ "stackprotector" ];
 
@@ -128,6 +135,8 @@ stdenv.mkDerivation (finalAttrs: {
     install -D -m0755 refind-install $out/bin/refind-install
     install -D -m0755 mkrlconf $out/bin/refind-mkrlconf
     install -D -m0755 mvrefind $out/bin/refind-mvrefind
+    install -D -m0755 refind-mkdefault $out/bin/refind-mkdefault
+    install -D -m0755 refind-sb-healthcheck $out/bin/refind-sb-healthcheck
     install -D -m0755 fonts/mkfont.sh $out/bin/refind-mkfont
 
     install -D -m0644 refind.conf-sample $out/share/refind/refind.conf-sample
@@ -161,13 +170,25 @@ stdenv.mkDerivation (finalAttrs: {
         lib.makeBinPath (
           [
             efibootmgr
+            gptfdisk
             openssl
           ]
           ++ lib.optional withSbsigntool sbsigntool
         )
       }
-    wrapProgram $out/bin/refind-mvrefind \
-      --prefix PATH : ${lib.makeBinPath [ efibootmgr ]}
+    for script in refind-mvrefind refind-mkdefault; do
+      wrapProgram $out/bin/$script \
+        --prefix PATH : ${lib.makeBinPath [ efibootmgr ]}
+    done
+    wrapProgram $out/bin/refind-sb-healthcheck \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          efibootmgr
+          mokutil
+          ncurses
+          openssl
+        ]
+      }
   '';
 
   meta = {
