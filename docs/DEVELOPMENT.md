@@ -68,8 +68,9 @@ security unit tests. The standard also builds every package as a check, so
   generation against a made-up ESP.
 - `vm-boot`, on x86_64, installs rEFInd on the disk of a virtual machine and
   boots through it. It then installs a new generation, rolls back, and sets
-  `defaultSelection`, with a restart after each to see which system starts. On
-  aarch64 start it by name on a machine with KVM:
+  `defaultSelection`, with a restart after each to see which system starts. Last
+  rEFInd starts a kernel it can only read with its ext4 driver. On aarch64 start
+  it by name on a machine with KVM:
   `nix build -L .#vm.boot`.
 - `security-rejects-*` each build a bad theme and expect `mkRefindTheme` to
   fail.

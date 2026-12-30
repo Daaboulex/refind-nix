@@ -64,12 +64,12 @@ stdenv.mkDerivation (finalAttrs: {
 
     # gnu-efi 4 compatibility
     (fetchpatch {
-      url = "https://gitlab.archlinux.org/archlinux/packaging/packages/refind/-/raw/0.14.2-2/fix-target-option.patch";
+      url = "https://gitlab.archlinux.org/archlinux/packaging/packages/refind/-/raw/0.14.2-3/fix-target-option.patch";
       hash = "sha256-8JxTlgbbgZnXxRrqbPMIBcuT5KEbwXQ8eURKZXeVLU0=";
     })
     (fetchpatch {
-      url = "https://gitlab.archlinux.org/archlinux/packaging/packages/refind/-/raw/0.14.2-2/gnu-efi-4-compat.patch";
-      hash = "sha256-F37fCfVhLJBQB8HnNYMN4lSA/+wfuRKUgkT8PBSdkOs=";
+      url = "https://gitlab.archlinux.org/archlinux/packaging/packages/refind/-/raw/0.14.2-3/gnu-efi-4-compat.patch";
+      hash = "sha256-sJNtkV+VwjnmJIBS5LUdrUVrR3h8yddAIeZtzXnFCos=";
     })
     # gnu-efi >= 3.0.18 makes SetMem() EFIAPI (ms_abi on x86_64), but rEFInd
     # calls it with the SysV ABI when built with gnu-efi, so it gets a size of 0

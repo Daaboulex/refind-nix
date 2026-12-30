@@ -239,6 +239,22 @@
                   environment.etc.generation.text = "pinned";
                   boot.refind.defaultSelection = "(Generation 1)";
                 };
+                driver.configuration =
+                  { config, ... }:
+                  {
+                    boot.refind = {
+                      defaultSelection = "Kernel on ext4";
+                      extraEntries = [
+                        {
+                          name = "Kernel on ext4";
+                          volume = "nixos";
+                          loader = "/kernel-on-ext4/kernel";
+                          initrd = "/kernel-on-ext4/initrd";
+                          options = "init=/nix/var/nix/profiles/system/init ${toString config.boot.kernelParams}";
+                        }
+                      ];
+                    };
+                  };
               };
             };
             testScript =
@@ -286,6 +302,18 @@
                 with subtest("a chosen default wins over the newest generation"):
                     rebuild("--store-path ${system "pinned"}")
                     machine.fail("test -e /etc/generation")
+
+                with subtest("with the driver rEFInd reads a kernel from an ext4 partition"):
+                    machine.succeed(
+                        "findmnt -no FSTYPE,LABEL / | grep -x 'ext4 *nixos'",
+                        "mkdir /kernel-on-ext4",
+                        "cp -L ${system "driver"}/kernel ${system "driver"}/initrd /kernel-on-ext4/",
+                        "nixos-rebuild boot --store-path ${system "driver"}",
+                    )
+                    machine.shutdown()
+                    machine.wait_for_unit("multi-user.target")
+                    options = machine.succeed("cat /proc/cmdline")
+                    assert "kernel-on-ext4" in options, options
               '';
           };
 
