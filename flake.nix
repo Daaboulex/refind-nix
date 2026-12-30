@@ -105,6 +105,7 @@
                 "external"
               ];
               dontScanDirs = [ "EFI/nixos" ];
+              fileSystemDrivers = [ "ext4" ];
               extraDontScanDirs = [ "EFI/systemd" ];
               useGraphicsFor = [ "linux" ];
               enableMouse = true;
