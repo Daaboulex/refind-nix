@@ -250,7 +250,7 @@
                           volume = "nixos";
                           loader = "/kernel-on-ext4/kernel";
                           initrd = "/kernel-on-ext4/initrd";
-                          options = "init=/nix/var/nix/profiles/system/init ${toString config.boot.kernelParams}";
+                          options = "init=/kernel-on-ext4/system/init ${toString config.boot.kernelParams}";
                         }
                       ];
                     };
@@ -307,6 +307,7 @@
                     machine.succeed(
                         "findmnt -no FSTYPE,LABEL / | grep -x 'ext4 *nixos'",
                         "mkdir /kernel-on-ext4",
+                        "ln -s ${system "driver"} /kernel-on-ext4/system",
                         "cp -L ${system "driver"}/kernel ${system "driver"}/initrd /kernel-on-ext4/",
                         "nixos-rebuild boot --store-path ${system "driver"}",
                     )
